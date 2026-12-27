@@ -9,20 +9,20 @@ export interface TouchControls {
   destroy(): void;
 }
 
-function requireButton(selector: string): HTMLButtonElement {
-  const button = document.querySelector<HTMLButtonElement>(selector);
-  if (!button) {
+function requireElement(selector: string): HTMLElement {
+  const element = document.querySelector<HTMLElement>(selector);
+  if (!element) {
     throw new Error(`Touch control ${selector} not found`);
   }
-  return button;
+  return element;
 }
 
 export function createTouchControls(): TouchControls {
   const controller = new AbortController();
   const signal = controller.signal;
 
-  const bind = (selector: string) => {
-    const button = requireButton(selector);
+  const bindButton = (selector: string) => {
+    const button = requireElement(selector);
     const pointers = new Set<number>();
     const sync = () => button.classList.toggle("is-pressed", pointers.size > 0);
 
@@ -61,13 +61,77 @@ export function createTouchControls(): TouchControls {
     };
   };
 
-  const left = bind("#touch-left");
-  const right = bind("#touch-right");
-  const boost = bind("#touch-boost");
-  const stop = bind("#touch-stop");
+  const bindSteeringPad = (selector: string) => {
+    const pad = requireElement(selector);
+    const pointers = new Map<number, number>();
+    let steer = 0;
+
+    const sync = () => {
+      if (pointers.size === 0) {
+        steer = 0;
+        pad.classList.remove("is-pressed", "is-left", "is-right");
+        return;
+      }
+      const rect = pad.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      let sum = 0;
+      for (const x of pointers.values()) sum += x < centerX ? -1 : 1;
+      steer = Math.sign(sum);
+      pad.classList.add("is-pressed");
+      pad.classList.toggle("is-left", steer < 0);
+      pad.classList.toggle("is-right", steer > 0);
+    };
+
+    pad.addEventListener(
+      "pointerdown",
+      (event) => {
+        event.preventDefault();
+        pointers.set(event.pointerId, event.clientX);
+        try {
+          pad.setPointerCapture(event.pointerId);
+        } catch {
+          // Pointer capture can fail for synthetic or already released pointers.
+        }
+        sync();
+      },
+      { signal },
+    );
+    pad.addEventListener(
+      "pointermove",
+      (event) => {
+        if (!pointers.has(event.pointerId)) return;
+        pointers.set(event.pointerId, event.clientX);
+        sync();
+      },
+      { signal },
+    );
+
+    const release = (event: PointerEvent) => {
+      if (!pointers.has(event.pointerId)) return;
+      pointers.delete(event.pointerId);
+      sync();
+    };
+    pad.addEventListener("pointerup", release, { signal });
+    pad.addEventListener("pointercancel", release, { signal });
+    pad.addEventListener("lostpointercapture", release, { signal });
+    pad.addEventListener("contextmenu", (event) => event.preventDefault(), {
+      signal,
+    });
+
+    return {
+      value: () => steer,
+      clear: () => {
+        pointers.clear();
+        sync();
+      },
+    };
+  };
+
+  const steering = bindSteeringPad("#touch-steer");
+  const boost = bindButton("#touch-boost");
+  const stop = bindButton("#touch-stop");
   const clearAll = () => {
-    left.clear();
-    right.clear();
+    steering.clear();
     boost.clear();
     stop.clear();
   };
@@ -84,7 +148,7 @@ export function createTouchControls(): TouchControls {
   return {
     read() {
       return {
-        steer: Number(right.pressed()) - Number(left.pressed()),
+        steer: steering.value(),
         throttle: Number(boost.pressed()),
         handbrake: Number(stop.pressed()),
       };

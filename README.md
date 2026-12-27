@@ -17,9 +17,10 @@ Stylised 3D pins mark every waypoint and named place along the route.
 
 Driving off the carriageway slows the car.
 
-On touch devices and narrow screens, on-screen buttons provide steering,
-boost and stop controls. Mobile landscape tries to enter fullscreen on
-orientation change and on the next touch.
+On touch devices and narrow screens, on-screen controls provide a circular
+steering pad (touch its left or right half), boost and stop buttons. Mobile
+landscape tries to enter fullscreen on orientation change and on the next
+touch.
 
 ## Track data
 

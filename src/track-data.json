@@ -1,6 +1,7 @@
 {
   "name": "Predela – Razlog – Bansko – Pirin Golf (Road 19)",
   "source": "OpenStreetMap contributors, ODbL 1.0. Road 19 relation 102431 with Razlog/Bansko streets and Pirin Golf access road.",
+  "startS": 4000,
   "waypoints": [
     {
       "name": "Predela",
@@ -252,5 +253,31 @@
     [41.852987, 23.421508, 850],
     [41.852763, 23.421754, 850],
     [41.852661, 23.421942, 850]
+  ],
+  "places": [
+    {
+      "name": "Hotel Terra",
+      "mapLabel": "Hotel Terra",
+      "lat": 41.8569598,
+      "lon": 23.413537
+    },
+    {
+      "name": "Hotel Murite",
+      "mapLabel": "Hotel Murite",
+      "lat": 41.8607406,
+      "lon": 23.4148666
+    },
+    {
+      "name": "Bansko Ski Lift",
+      "mapLabel": "Bansko Ski Lift",
+      "lat": 41.8270851,
+      "lon": 23.477498
+    },
+    {
+      "name": "Predela-Razlog / Pirin Golf crossing",
+      "mapLabel": "Pirin Golf crossing",
+      "lat": 41.8736689,
+      "lon": 23.4271971
+    }
   ]
 }

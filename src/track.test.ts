@@ -24,6 +24,28 @@ describe("OSM track", () => {
     expect(track.length).toBeLessThan(33_000);
   });
 
+  it("spawns 4 km downhill from Predela towards Razlog", () => {
+    expect(track.startS).toBe(4000);
+    const spawn = sampleTrack(track, track.startS);
+    expect(spawn.s).toBe(4000);
+    expect(spawn.elevationM).toBeCloseTo(900.5, 0);
+    expect(spawn.lat).toBeCloseTo(41.8748, 3);
+    expect(spawn.lon).toBeCloseTo(23.4144, 3);
+  });
+
+  it("includes the named places on the map", () => {
+    const names = track.places.map((place) => place.name);
+    expect(names).toContain("Hotel Terra");
+    expect(names).toContain("Hotel Murite");
+    expect(names).toContain("Bansko Ski Lift");
+    expect(names).toContain("Predela-Razlog / Pirin Golf crossing");
+    for (const place of track.places) {
+      const world = latLonToWorld(track, place.lat, place.lon);
+      expect(place.x).toBeCloseTo(world.x, 3);
+      expect(place.z).toBeCloseTo(world.z, 3);
+    }
+  });
+
   it("starts at Predela pass and ends at Pirin Golf", () => {
     const first = track.points[0]!;
     const last = track.points.at(-1)!;

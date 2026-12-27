@@ -2,7 +2,7 @@ import * as pc from "playcanvas";
 import { createCarCabin } from "./cabin";
 import { createHud } from "./hud";
 import { createEnvironment } from "./scene";
-import { nearestOnTrack, routeStatus, track } from "./track";
+import { nearestOnTrack, routeStatus, sampleTrack, track } from "./track";
 import {
   defaultCarParams,
   headingFromDirection,
@@ -30,16 +30,14 @@ createEnvironment(app);
 const cabin = createCarCabin(app);
 const hud = createHud();
 
-const start = track.points[0];
-const next = track.points[1];
-if (!start || !next) {
-  throw new Error("Track has no start segment");
-}
+const start = sampleTrack(track, track.startS);
+const behind = sampleTrack(track, Math.max(0, track.startS - 2));
+const ahead = sampleTrack(track, track.startS + 2);
 
 let carState: CarState = {
   x: start.x,
   z: start.z,
-  heading: headingFromDirection(next.x - start.x, next.z - start.z),
+  heading: headingFromDirection(ahead.x - behind.x, ahead.z - behind.z),
   speed: 0,
   steer: 0,
 };
@@ -54,7 +52,7 @@ const placeCar = () => {
   cabin.steeringWheel.setLocalEulerAngles(0, -carState.steer * 160, 0);
 };
 placeCar();
-cabin.dashboard.update(0, routeStatus(track, 0));
+cabin.dashboard.update(0, routeStatus(track, track.startS));
 
 let hudTimer = 0;
 

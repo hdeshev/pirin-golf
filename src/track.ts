@@ -14,11 +14,20 @@ export interface RawTrackWaypoint {
   elevationM: number;
 }
 
+export interface RawTrackPlace {
+  name: string;
+  mapLabel?: string;
+  lat: number;
+  lon: number;
+}
+
 export interface TrackData {
   name: string;
   source: string;
+  startS?: number;
   waypoints: RawTrackWaypoint[];
   points: [number, number, number][];
+  places?: RawTrackPlace[];
 }
 
 export interface TrackPoint {
@@ -41,11 +50,23 @@ export interface TrackWaypoint {
   s: number;
 }
 
+export interface TrackPlace {
+  name: string;
+  mapLabel: string;
+  lat: number;
+  lon: number;
+  x: number;
+  z: number;
+}
+
 export interface Track {
   name: string;
   source: string;
+  /** Spawn distance along the track in metres. */
+  startS: number;
   points: TrackPoint[];
   waypoints: TrackWaypoint[];
+  places: TrackPlace[];
   length: number;
   halfWidth: number;
   originLat: number;
@@ -146,11 +167,22 @@ export function buildTrack(
     };
   });
 
+  const places: TrackPlace[] = (data.places ?? []).map((place) => ({
+    name: place.name,
+    mapLabel: place.mapLabel ?? place.name,
+    lat: place.lat,
+    lon: place.lon,
+    x: (place.lon - originLon) * metresPerDegreeLon,
+    z: -(place.lat - originLat) * METRES_PER_DEGREE_LAT,
+  }));
+
   return {
     name: data.name,
     source: data.source,
+    startS: Math.max(0, Math.min(s, data.startS ?? 0)),
     points,
     waypoints,
+    places,
     length: s,
     halfWidth: options.halfWidth ?? 4,
     originLat,

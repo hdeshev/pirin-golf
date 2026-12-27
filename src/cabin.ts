@@ -300,37 +300,37 @@ export function createCarCabin(app: pc.Application): CarCabin {
     root,
     "PillarLeft",
     trimMaterial,
-    [-0.78, 1.25, -0.7],
-    [0.07, 0.58, 0.07],
+    [-0.78, 1.375, -0.614],
+    [0.07, 0.88, 0.07],
     [34, 0, 0],
   );
   addBox(
     root,
     "PillarRight",
     trimMaterial,
-    [0.78, 1.25, -0.7],
-    [0.07, 0.58, 0.07],
+    [0.78, 1.375, -0.614],
+    [0.07, 0.88, 0.07],
     [34, 0, 0],
   );
   addBox(
     root,
     "RoofHeader",
     headlinerMaterial,
-    [0, 1.54, -0.52],
+    [0, 1.79, -0.52],
     [1.65, 0.1, 0.46],
   );
   addBox(
     root,
     "MirrorStem",
     dashMaterial,
-    [0, 1.48, -0.68],
+    [0, 1.73, -0.68],
     [0.04, 0.08, 0.04],
   );
   addBox(
     root,
     "RearviewMirror",
     glassMaterial,
-    [0, 1.42, -0.69],
+    [0, 1.67, -0.69],
     [0.28, 0.09, 0.035],
     [-8, 0, 0],
   );
@@ -397,8 +397,8 @@ export function createCarCabin(app: pc.Application): CarCabin {
     farClip: 14000,
   });
   if (camera.camera) camera.camera.toneMapping = pc.TONEMAP_ACES2;
-  camera.setLocalPosition(-0.38, 1.18, 0.28);
-  camera.setLocalEulerAngles(-5, 0, 0);
+  camera.setLocalPosition(-0.38, 1.36, 0.28);
+  camera.setLocalEulerAngles(-2, 0, 0);
   root.addChild(camera);
 
   const emptyStatus: RouteStatus = {

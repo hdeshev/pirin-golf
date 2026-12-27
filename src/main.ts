@@ -1,5 +1,6 @@
 import * as pc from "playcanvas";
 import { createCarCabin } from "./cabin";
+import { createAutoFullscreen } from "./fullscreen";
 import { createHud } from "./hud";
 import { createPins } from "./pins";
 import { createEnvironment } from "./scene";
@@ -33,6 +34,7 @@ const cabin = createCarCabin(app);
 const pins = createPins(app);
 const hud = createHud();
 const touch = createTouchControls();
+const autoFullscreen = createAutoFullscreen();
 
 const start = sampleTrack(track, track.startS);
 const behind = sampleTrack(track, Math.max(0, track.startS - 2));
@@ -124,4 +126,5 @@ app.on("destroy", () => {
   window.removeEventListener("resize", resize);
   keyboard.detach();
   touch.destroy();
+  autoFullscreen.destroy();
 });

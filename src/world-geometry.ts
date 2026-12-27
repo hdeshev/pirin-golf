@@ -66,18 +66,24 @@ const frameAtDistance = (track: Track, s: number): Frame => {
  * Height of the terrain at a world position. Near the road it sits just below the road
  * surface; further away it rises into the valley sides and Pirin mountain ridges.
  */
+const FLAT_CORRIDOR = 260;
+
 export function terrainHeightAt(track: Track, x: number, z: number): number {
   const nearest = nearestOnTrack(track, x, z);
   const roadY = nearest.y;
   const distance = nearest.distance;
-  const rise = smoothstep(25, 900, distance);
-  const farRise = smoothstep(700, 3200, distance);
+  // Keep a wide flat floor around the road. The terrain grid is much coarser than the
+  // carriageway, so hills starting near the road can poke through it between grid vertices.
+  const rise = smoothstep(FLAT_CORRIDOR, 1600, distance);
+  const farRise = smoothstep(1000, 3600, distance);
   const noise = 0.5 + 0.5 * hillNoise(x, z);
   const farNoise = 0.5 + 0.5 * hillNoise(x * 0.45 - 500, z * 0.45 + 200);
   const hills = rise * (120 + 260 * noise) + farRise * (180 + 360 * farNoise);
   const bump =
-    0.6 * hillNoise(x * 0.03, z * 0.03) * smoothstep(6, 40, distance);
-  return roadY - 0.08 + bump + hills;
+    0.8 *
+    hillNoise(x * 0.03, z * 0.03) *
+    smoothstep(FLAT_CORRIDOR, 700, distance);
+  return roadY - 0.8 + bump + hills;
 }
 
 /** Ground height for the car: road surface on the carriageway, terrain off it. */
@@ -231,7 +237,7 @@ export function buildTerrainGeometry(
   track: Track,
   options: { resolution?: number; margin?: number } = {},
 ): MeshData & { resolution: number; margin: number } {
-  const resolution = options.resolution ?? 140;
+  const resolution = options.resolution ?? 180;
   const margin = options.margin ?? 3200;
   const minX = track.minX - margin;
   const maxX = track.maxX + margin;

@@ -11,16 +11,98 @@
         height: 100%;
         overflow: hidden;
         background: #101418;
+        font-family: system-ui, sans-serif;
       }
       canvas {
         display: block;
         width: 100%;
         height: 100%;
       }
+      #hud {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        user-select: none;
+        color: #f5f7fa;
+        text-shadow: 0 1px 3px rgb(0 0 0 / 60%);
+      }
+      #route-name {
+        position: absolute;
+        top: 14px;
+        left: 20px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        opacity: 0.85;
+      }
+      #next-waypoint {
+        position: absolute;
+        top: 14px;
+        right: 20px;
+        font-size: 13px;
+        font-weight: 600;
+        opacity: 0.9;
+      }
+      #progress-track {
+        position: absolute;
+        top: 38px;
+        left: 20px;
+        right: 20px;
+        height: 4px;
+        border-radius: 2px;
+        background: rgb(255 255 255 / 22%);
+      }
+      #progress-fill {
+        width: 0;
+        height: 100%;
+        border-radius: 2px;
+        background: #ffd35a;
+      }
+      #speedometer {
+        position: absolute;
+        right: 26px;
+        bottom: 22px;
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+      }
+      #speed-value {
+        font-size: 46px;
+        font-weight: 700;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+      #speed-unit {
+        font-size: 14px;
+        font-weight: 600;
+        opacity: 0.8;
+      }
+      #controls {
+        position: absolute;
+        left: 20px;
+        bottom: 22px;
+        padding: 7px 11px;
+        border-radius: 6px;
+        font-size: 12px;
+        background: rgb(10 14 18 / 45%);
+        text-shadow: none;
+      }
     </style>
   </head>
   <body>
     <canvas id="app"></canvas>
+    <div id="hud">
+      <div id="route-name">Predela · Razlog · Bansko · Pirin Golf</div>
+      <div id="next-waypoint">Next: Razlog</div>
+      <div id="progress-track"><div id="progress-fill"></div></div>
+      <div id="speedometer">
+        <span id="speed-value">0</span><span id="speed-unit">km/h</span>
+      </div>
+      <div id="controls">
+        W / ↑ throttle · S / ↓ brake &amp; reverse · A D / ← → steer · R reset
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

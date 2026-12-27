@@ -1,16 +1,25 @@
 import * as pc from "playcanvas";
 import { createCarCabin } from "./cabin";
+import { createHud } from "./hud";
 import { createEnvironment } from "./scene";
-import { track } from "./track";
-import { headingFromDirection } from "./vehicle";
+import { nearestOnTrack, routeStatus, track } from "./track";
+import {
+  defaultCarParams,
+  headingFromDirection,
+  stepCar,
+  type CarInput,
+  type CarState,
+} from "./vehicle";
+import { surfaceHeightAt } from "./world-geometry";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#app");
 if (!canvas) {
   throw new Error("Canvas #app not found");
 }
 
+const keyboard = new pc.Keyboard(window);
 const app = new pc.Application(canvas, {
-  keyboard: new pc.Keyboard(window),
+  keyboard,
   graphicsDeviceOptions: { antialias: true, alpha: false },
 });
 app.setCanvasFillMode(pc.FILLMODE_FILL_WINDOW);
@@ -19,18 +28,84 @@ app.start();
 
 createEnvironment(app);
 const cabin = createCarCabin(app);
+const hud = createHud();
 
 const start = track.points[0];
 const next = track.points[1];
 if (!start || !next) {
   throw new Error("Track has no start segment");
 }
-const startHeading = headingFromDirection(next.x - start.x, next.z - start.z);
-cabin.root.setPosition(start.x, start.y + 0.05, start.z);
-cabin.root.setEulerAngles(0, (startHeading * 180) / Math.PI, 0);
+
+let carState: CarState = {
+  x: start.x,
+  z: start.z,
+  heading: headingFromDirection(next.x - start.x, next.z - start.z),
+  speed: 0,
+  steer: 0,
+};
+
+const placeCar = () => {
+  cabin.root.setPosition(
+    carState.x,
+    surfaceHeightAt(track, carState.x, carState.z),
+    carState.z,
+  );
+  cabin.root.setEulerAngles(0, (carState.heading * 180) / Math.PI, 0);
+  cabin.steeringWheel.setLocalEulerAngles(0, -carState.steer * 160, 0);
+};
+placeCar();
+
+let hudTimer = 0;
+
+app.on("update", (dt: number) => {
+  if (keyboard.wasPressed(pc.KEY_R)) {
+    const nearest = nearestOnTrack(track, carState.x, carState.z);
+    carState = {
+      x: nearest.x,
+      z: nearest.z,
+      heading: headingFromDirection(nearest.tangentX, nearest.tangentZ),
+      speed: 0,
+      steer: 0,
+    };
+  }
+
+  const forward = Number(
+    keyboard.isPressed(pc.KEY_W) || keyboard.isPressed(pc.KEY_UP),
+  );
+  const back = Number(
+    keyboard.isPressed(pc.KEY_S) || keyboard.isPressed(pc.KEY_DOWN),
+  );
+  const right = Number(
+    keyboard.isPressed(pc.KEY_D) || keyboard.isPressed(pc.KEY_RIGHT),
+  );
+  const left = Number(
+    keyboard.isPressed(pc.KEY_A) || keyboard.isPressed(pc.KEY_LEFT),
+  );
+  const input: CarInput = {
+    throttle: forward,
+    brake: back,
+    steer: right - left,
+  };
+
+  const nearest = nearestOnTrack(track, carState.x, carState.z);
+  const onRoad = nearest.distance <= track.halfWidth + 0.8;
+  carState = stepCar(carState, input, dt, defaultCarParams, onRoad);
+  placeCar();
+
+  hudTimer += dt;
+  if (hudTimer >= 0.1) {
+    hudTimer = 0;
+    const status = routeStatus(
+      track,
+      nearestOnTrack(track, carState.x, carState.z).s,
+    );
+    hud.update(carState.speed, status);
+  }
+});
 
 const resize = () => app.resizeCanvas();
 window.addEventListener("resize", resize);
 app.on("destroy", () => {
   window.removeEventListener("resize", resize);
+  keyboard.detach();
 });

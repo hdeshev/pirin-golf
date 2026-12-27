@@ -278,4 +278,25 @@ export function sampleTrack(track: Track, s: number): TrackPoint {
   };
 }
 
+export interface RouteStatus {
+  /** Completed fraction of the track, 0..1. */
+  progress: number;
+  /** Next waypoint ahead of the car, or null after the last one. */
+  nextWaypoint: TrackWaypoint | null;
+  /** Distance to the next waypoint in metres, or 0 when finished. */
+  distanceToNext: number;
+}
+
+/** Progress and next named waypoint at a distance along the track. */
+export function routeStatus(track: Track, s: number): RouteStatus {
+  const clamped = Math.max(0, Math.min(track.length, s));
+  const nextWaypoint =
+    track.waypoints.find((waypoint) => waypoint.s > clamped + 25) ?? null;
+  return {
+    progress: track.length === 0 ? 1 : clamped / track.length,
+    nextWaypoint,
+    distanceToNext: nextWaypoint ? Math.max(0, nextWaypoint.s - clamped) : 0,
+  };
+}
+
 export const track: Track = buildTrack(rawTrack as TrackData);

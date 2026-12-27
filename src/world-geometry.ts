@@ -80,6 +80,19 @@ export function terrainHeightAt(track: Track, x: number, z: number): number {
   return roadY - 0.08 + bump + hills;
 }
 
+/** Ground height for the car: road surface on the carriageway, terrain off it. */
+export function surfaceHeightAt(track: Track, x: number, z: number): number {
+  const nearest = nearestOnTrack(track, x, z);
+  const roadY = nearest.y + 0.05;
+  const terrainY = terrainHeightAt(track, x, z);
+  const blend = smoothstep(
+    track.halfWidth - 0.5,
+    track.halfWidth + 4,
+    nearest.distance,
+  );
+  return roadY + (terrainY - roadY) * blend;
+}
+
 function pushQuad(
   mesh: MeshData,
   a: { x: number; y: number; z: number },

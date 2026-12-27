@@ -64,6 +64,21 @@ describe("car physics", () => {
     expect(turning.x).toBeGreaterThan(moving.x);
   });
 
+  it("limits steering authority at high speed", () => {
+    const fast: CarState = {
+      ...resting,
+      speed: defaultCarParams.maxSpeed,
+      x: 0,
+      z: 0,
+    };
+    const slow = drive({ ...resting, speed: 5 }, { ...idle, steer: 1 }, 0.5);
+    const fastTurned = drive(fast, { ...idle, steer: 1 }, 0.5);
+    expect(Math.abs(fastTurned.heading - fast.heading)).toBeLessThan(0.4);
+    expect(Math.abs(fastTurned.heading - fast.heading)).toBeLessThan(
+      Math.abs(slow.heading - resting.heading),
+    );
+  });
+
   it("does not turn while stationary", () => {
     const turned = drive(resting, { ...idle, steer: 1 }, 1);
     expect(turned.steer).toBeGreaterThan(0);

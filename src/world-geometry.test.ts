@@ -4,6 +4,7 @@ import {
   buildLaneMarkings,
   buildRoadGeometry,
   buildTerrainGeometry,
+  surfaceHeightAt,
   terrainHeightAt,
 } from "./world-geometry";
 
@@ -46,6 +47,21 @@ describe("road geometry", () => {
     const far = terrainHeightAt(track, farX, farZ);
     expect(nearestFar.distance).toBeGreaterThan(2000);
     expect(far).toBeGreaterThan(nearestFar.y + 100);
+  });
+
+  it("uses the road surface on the carriageway and terrain off it", () => {
+    const point = track.points[20]!;
+    expect(surfaceHeightAt(track, point.x, point.z)).toBeCloseTo(
+      point.y + 0.05,
+      4,
+    );
+
+    const farX = track.minX - 2500;
+    const farZ = track.minZ - 2500;
+    expect(surfaceHeightAt(track, farX, farZ)).toBeCloseTo(
+      terrainHeightAt(track, farX, farZ),
+      4,
+    );
   });
 
   it("builds a terrain grid covering the track with a margin", () => {

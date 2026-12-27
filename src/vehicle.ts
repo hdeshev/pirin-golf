@@ -29,6 +29,8 @@ export interface CarParams {
   drag: number;
   rollingResistance: number;
   maxSteerAngle: number;
+  /** Reduces steering lock as speed rises so high-speed input stays controllable. */
+  steerSpeedFalloff: number;
   steerRate: number;
   steerReturnRate: number;
   wheelBase: number;
@@ -45,6 +47,7 @@ export const defaultCarParams: CarParams = {
   drag: 0.0005,
   rollingResistance: 0.35,
   maxSteerAngle: 0.55,
+  steerSpeedFalloff: 0.01,
   steerRate: 3.2,
   steerReturnRate: 4.5,
   wheelBase: 2.7,
@@ -126,8 +129,10 @@ export function stepCar(
     speed = moveToward(speed, 0, offRoadDecel);
   }
 
-  const yawRate =
-    (-speed * Math.tan(steer * params.maxSteerAngle)) / params.wheelBase;
+  const steerAngle =
+    (steer * params.maxSteerAngle) /
+    (1 + params.steerSpeedFalloff * speed * speed);
+  const yawRate = (-speed * Math.tan(steerAngle)) / params.wheelBase;
   const heading = state.heading + yawRate * step;
   const forward = forwardFromHeading(heading);
 

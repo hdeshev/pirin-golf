@@ -3,6 +3,7 @@ import {
   buildTrack,
   latLonToWorld,
   nearestOnTrack,
+  routeStatus,
   sampleTrack,
   track,
 } from "./track";
@@ -92,6 +93,21 @@ describe("OSM track", () => {
     const end = sampleTrack(track, track.length + 1000);
     expect(end.s).toBe(track.length);
     expect(end.x).toBeCloseTo(track.points.at(-1)!.x, 6);
+  });
+
+  it("reports route progress and the next waypoint", () => {
+    const start = routeStatus(track, 0);
+    expect(start.progress).toBe(0);
+    expect(start.nextWaypoint?.name).toBe("Razlog");
+    expect(start.distanceToNext).toBeCloseTo(track.waypoints[1]!.s, 3);
+
+    const mid = routeStatus(track, track.waypoints[1]!.s + 100);
+    expect(mid.nextWaypoint?.name).toBe("Bansko");
+
+    const end = routeStatus(track, track.length);
+    expect(end.progress).toBe(1);
+    expect(end.nextWaypoint).toBeNull();
+    expect(end.distanceToNext).toBe(0);
   });
 
   it("rejects a track with fewer than two points", () => {

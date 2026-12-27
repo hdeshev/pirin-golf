@@ -129,8 +129,8 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 108px;
-        height: 108px;
+        width: 152px;
+        height: 152px;
         border-radius: 50%;
         border: 2px solid rgb(255 255 255 / 35%);
         background: rgb(10 14 18 / 55%);
@@ -142,26 +142,25 @@
         position: absolute;
         top: 50%;
         transform: translateY(-50%);
-        font-size: 18px;
+        font-size: 24px;
         opacity: 0.85;
         text-shadow: 0 1px 3px rgb(0 0 0 / 60%);
       }
       .touch-steer::before {
         content: "◀";
-        left: 18px;
+        left: 26px;
       }
       .touch-steer::after {
         content: "▶";
-        right: 18px;
+        right: 26px;
       }
-      .touch-steer-divider {
+      .touch-steer-neutral {
         position: absolute;
-        top: 14px;
-        bottom: 14px;
-        left: 50%;
-        width: 1px;
-        background: rgb(255 255 255 / 22%);
-        transform: translateX(-50%);
+        width: 38%;
+        height: 38%;
+        border-radius: 50%;
+        border: 1px dashed rgb(255 255 255 / 25%);
+        background: rgb(10 14 18 / 35%);
         pointer-events: none;
       }
       .touch-steer.is-pressed {
@@ -180,6 +179,10 @@
           rgb(10 14 18 / 55%) 0 50%,
           rgb(255 211 90 / 28%) 50% 100%
         );
+      }
+      .touch-steer.is-neutral .touch-steer-neutral {
+        border-color: #ffd35a;
+        background: rgb(255 211 90 / 25%);
       }
       .touch-btn {
         pointer-events: auto;
@@ -277,18 +280,18 @@
       }
       @media (max-height: 480px) {
         .touch-steer {
-          width: 88px;
-          height: 88px;
+          width: 124px;
+          height: 124px;
         }
         .touch-steer::before,
         .touch-steer::after {
-          font-size: 15px;
+          font-size: 20px;
         }
         .touch-steer::before {
-          left: 13px;
+          left: 21px;
         }
         .touch-steer::after {
-          right: 13px;
+          right: 21px;
         }
         .touch-btn {
           width: 58px;
@@ -326,7 +329,7 @@
     </div>
     <div id="touch-controls">
       <div id="touch-steer" class="touch-steer" aria-label="Steering">
-        <span class="touch-steer-divider"></span>
+        <span class="touch-steer-neutral"></span>
       </div>
       <div class="touch-group">
         <button

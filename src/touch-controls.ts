@@ -9,6 +9,22 @@ export interface TouchControls {
   destroy(): void;
 }
 
+export const STEER_NEUTRAL_RADIUS_RATIO = 0.19;
+
+/** Steering value for a pointer inside the circular pad: left, right, or neutral. */
+export function steeringForPointer(
+  x: number,
+  y: number,
+  centerX: number,
+  centerY: number,
+  neutralRadius: number,
+): number {
+  const dx = x - centerX;
+  const dy = y - centerY;
+  if (Math.hypot(dx, dy) <= neutralRadius) return 0;
+  return dx < 0 ? -1 : 1;
+}
+
 function requireElement(selector: string): HTMLElement {
   const element = document.querySelector<HTMLElement>(selector);
   if (!element) {
@@ -63,30 +79,44 @@ export function createTouchControls(): TouchControls {
 
   const bindSteeringPad = (selector: string) => {
     const pad = requireElement(selector);
-    const pointers = new Map<number, number>();
+    const pointers = new Map<number, { x: number; y: number }>();
     let steer = 0;
 
     const sync = () => {
       if (pointers.size === 0) {
         steer = 0;
-        pad.classList.remove("is-pressed", "is-left", "is-right");
+        pad.classList.remove("is-pressed", "is-left", "is-right", "is-neutral");
         return;
       }
       const rect = pad.getBoundingClientRect();
       const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const neutralRadius = rect.width * STEER_NEUTRAL_RADIUS_RATIO;
       let sum = 0;
-      for (const x of pointers.values()) sum += x < centerX ? -1 : 1;
+      for (const point of pointers.values()) {
+        sum += steeringForPointer(
+          point.x,
+          point.y,
+          centerX,
+          centerY,
+          neutralRadius,
+        );
+      }
       steer = Math.sign(sum);
       pad.classList.add("is-pressed");
       pad.classList.toggle("is-left", steer < 0);
       pad.classList.toggle("is-right", steer > 0);
+      pad.classList.toggle("is-neutral", steer === 0);
     };
 
     pad.addEventListener(
       "pointerdown",
       (event) => {
         event.preventDefault();
-        pointers.set(event.pointerId, event.clientX);
+        pointers.set(event.pointerId, {
+          x: event.clientX,
+          y: event.clientY,
+        });
         try {
           pad.setPointerCapture(event.pointerId);
         } catch {
@@ -100,7 +130,10 @@ export function createTouchControls(): TouchControls {
       "pointermove",
       (event) => {
         if (!pointers.has(event.pointerId)) return;
-        pointers.set(event.pointerId, event.clientX);
+        pointers.set(event.pointerId, {
+          x: event.clientX,
+          y: event.clientY,
+        });
         sync();
       },
       { signal },

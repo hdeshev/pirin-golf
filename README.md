@@ -17,6 +17,9 @@ Stylised 3D pins mark every waypoint and named place along the route.
 
 Driving off the carriageway slows the car.
 
+On touch devices and narrow screens, on-screen buttons provide steering,
+boost and stop controls.
+
 ## Track data
 
 `src/track-data.json` was generated from OpenStreetMap data © OpenStreetMap

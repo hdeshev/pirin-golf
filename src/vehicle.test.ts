@@ -50,6 +50,24 @@ describe("car physics", () => {
     expect(reversing.z).toBeGreaterThan(0);
   });
 
+  it("stops without reversing when the handbrake is held", () => {
+    const moving = drive(resting, { ...idle, throttle: 1 }, 2);
+    const stopped = drive(
+      moving,
+      { throttle: 0, brake: 0, steer: 0, handbrake: 1 },
+      3,
+    );
+    expect(stopped.speed).toBe(0);
+
+    const reversing = drive(resting, { ...idle, brake: 1 }, 2);
+    const fromReverse = drive(
+      reversing,
+      { throttle: 0, brake: 0, steer: 0, handbrake: 1 },
+      3,
+    );
+    expect(fromReverse.speed).toBe(0);
+  });
+
   it("coasts to a stop without input", () => {
     const moving = drive(resting, { ...idle, throttle: 1 }, 2);
     const coasting = drive(moving, idle, 40);

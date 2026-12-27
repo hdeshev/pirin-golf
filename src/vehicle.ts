@@ -18,6 +18,8 @@ export interface CarInput {
   brake: number;
   /** Steering, -1 left to 1 right. */
   steer: number;
+  /** Stop brake that slows to zero without engaging reverse, 0..1. */
+  handbrake?: number;
 }
 
 export interface CarParams {
@@ -90,6 +92,7 @@ export function stepCar(
 
   const throttle = clamp(input.throttle, 0, 1);
   const brake = clamp(input.brake, 0, 1);
+  const handbrake = clamp(input.handbrake ?? 0, 0, 1);
   const targetSteer = clamp(input.steer, -1, 1);
   const steerRate =
     targetSteer === 0 ? params.steerReturnRate : params.steerRate;
@@ -117,6 +120,10 @@ export function stepCar(
         speed - params.reverseAcceleration * brake * step,
       );
     }
+  }
+
+  if (handbrake > 0) {
+    speed = moveToward(speed, 0, params.brakeDeceleration * handbrake * step);
   }
 
   const dragDecel = params.rollingResistance + params.drag * speed * speed;

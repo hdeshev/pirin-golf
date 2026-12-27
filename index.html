@@ -10,6 +10,7 @@
         margin: 0;
         height: 100%;
         overflow: hidden;
+        overscroll-behavior: none;
         background: #101418;
         font-family: system-ui, sans-serif;
       }
@@ -17,6 +18,7 @@
         display: block;
         width: 100%;
         height: 100%;
+        touch-action: none;
       }
       #hud {
         position: fixed;
@@ -99,6 +101,134 @@
         background: rgb(10 14 18 / 45%);
         text-shadow: none;
       }
+      #touch-controls {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 2;
+        display: none;
+        align-items: flex-end;
+        justify-content: space-between;
+        padding: 0 16px calc(16px + env(safe-area-inset-bottom));
+        pointer-events: none;
+      }
+      .touch-group {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+      }
+      .touch-btn {
+        pointer-events: auto;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 68px;
+        height: 68px;
+        padding: 0;
+        border-radius: 50%;
+        border: 2px solid rgb(255 255 255 / 35%);
+        background: rgb(10 14 18 / 55%);
+        color: #f5f7fa;
+        font:
+          700 13px system-ui,
+          sans-serif;
+        letter-spacing: 0.04em;
+        text-shadow: 0 1px 3px rgb(0 0 0 / 60%);
+      }
+      .touch-btn.is-pressed {
+        background: rgb(255 211 90 / 35%);
+        border-color: #ffd35a;
+        transform: scale(0.96);
+      }
+      .touch-btn.stop {
+        width: 74px;
+        height: 74px;
+        background: rgb(180 55 45 / 55%);
+        border-color: rgb(255 140 120 / 70%);
+      }
+      .touch-btn.stop.is-pressed {
+        background: rgb(235 80 65 / 60%);
+        border-color: #ffb3a6;
+      }
+      .touch-btn.boost {
+        width: 82px;
+        height: 82px;
+        font-size: 14px;
+        background: rgb(30 140 100 / 55%);
+        border-color: rgb(130 255 200 / 70%);
+      }
+      .touch-btn.boost.is-pressed {
+        background: rgb(50 210 150 / 55%);
+        border-color: #8dffd0;
+      }
+      @media (pointer: coarse), (max-width: 900px) {
+        #touch-controls {
+          display: flex;
+        }
+        #controls {
+          display: none;
+        }
+        #route-name {
+          top: 10px;
+          left: 12px;
+          right: 170px;
+          font-size: 10px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        #progress-track {
+          top: 28px;
+          left: 12px;
+          right: 172px;
+        }
+        #next-waypoint {
+          top: 40px;
+          left: 12px;
+          font-size: 11px;
+        }
+        #minimap {
+          top: 10px;
+          right: 10px;
+          width: 150px;
+          height: 150px;
+          border-radius: 8px;
+        }
+        #speedometer {
+          right: 16px;
+          bottom: 108px;
+          gap: 4px;
+        }
+        #speed-value {
+          font-size: 34px;
+        }
+        #speed-unit {
+          font-size: 11px;
+        }
+      }
+      @media (max-height: 480px) {
+        .touch-btn {
+          width: 58px;
+          height: 58px;
+        }
+        .touch-btn.stop {
+          width: 64px;
+          height: 64px;
+        }
+        .touch-btn.boost {
+          width: 70px;
+          height: 70px;
+        }
+        #speedometer {
+          bottom: 90px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -115,6 +245,44 @@
       </div>
       <div id="controls">
         W / ↑ throttle · S / ↓ brake &amp; reverse · A D / ← → steer · R reset
+      </div>
+    </div>
+    <div id="touch-controls">
+      <div class="touch-group">
+        <button
+          id="touch-left"
+          class="touch-btn"
+          type="button"
+          aria-label="Steer left"
+        >
+          ◀
+        </button>
+        <button
+          id="touch-right"
+          class="touch-btn"
+          type="button"
+          aria-label="Steer right"
+        >
+          ▶
+        </button>
+      </div>
+      <div class="touch-group">
+        <button
+          id="touch-stop"
+          class="touch-btn stop"
+          type="button"
+          aria-label="Stop"
+        >
+          STOP
+        </button>
+        <button
+          id="touch-boost"
+          class="touch-btn boost"
+          type="button"
+          aria-label="Boost"
+        >
+          BOOST
+        </button>
       </div>
     </div>
     <script type="module" src="/src/main.ts"></script>

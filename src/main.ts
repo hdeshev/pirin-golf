@@ -3,6 +3,7 @@ import { createCarCabin } from "./cabin";
 import { createHud } from "./hud";
 import { createPins } from "./pins";
 import { createEnvironment } from "./scene";
+import { createTouchControls } from "./touch-controls";
 import { nearestOnTrack, routeStatus, sampleTrack, track } from "./track";
 import {
   defaultCarParams,
@@ -31,6 +32,7 @@ createEnvironment(app);
 const cabin = createCarCabin(app);
 const pins = createPins(app);
 const hud = createHud();
+const touch = createTouchControls();
 
 const start = sampleTrack(track, track.startS);
 const behind = sampleTrack(track, Math.max(0, track.startS - 2));
@@ -71,8 +73,10 @@ app.on("update", (dt: number) => {
     };
   }
 
-  const forward = Number(
-    keyboard.isPressed(pc.KEY_W) || keyboard.isPressed(pc.KEY_UP),
+  const touchState = touch.read();
+  const forward = Math.max(
+    Number(keyboard.isPressed(pc.KEY_W) || keyboard.isPressed(pc.KEY_UP)),
+    touchState.throttle,
   );
   const back = Number(
     keyboard.isPressed(pc.KEY_S) || keyboard.isPressed(pc.KEY_DOWN),
@@ -86,7 +90,8 @@ app.on("update", (dt: number) => {
   const input: CarInput = {
     throttle: forward,
     brake: back,
-    steer: right - left,
+    steer: Math.max(-1, Math.min(1, right - left + touchState.steer)),
+    handbrake: touchState.handbrake,
   };
 
   const nearest = nearestOnTrack(track, carState.x, carState.z);
@@ -118,4 +123,5 @@ window.addEventListener("resize", resize);
 app.on("destroy", () => {
   window.removeEventListener("resize", resize);
   keyboard.detach();
+  touch.destroy();
 });

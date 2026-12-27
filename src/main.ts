@@ -54,6 +54,7 @@ const placeCar = () => {
   cabin.steeringWheel.setLocalEulerAngles(0, -carState.steer * 160, 0);
 };
 placeCar();
+cabin.dashboard.update(0, routeStatus(track, 0));
 
 let hudTimer = 0;
 
@@ -99,7 +100,14 @@ app.on("update", (dt: number) => {
       track,
       nearestOnTrack(track, carState.x, carState.z).s,
     );
-    hud.update(carState.speed, status);
+    hud.update({
+      speed: carState.speed,
+      x: carState.x,
+      z: carState.z,
+      heading: carState.heading,
+      status,
+    });
+    cabin.dashboard.update(carState.speed, status);
   }
 });
 

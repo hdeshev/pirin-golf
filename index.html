@@ -38,17 +38,28 @@
       }
       #next-waypoint {
         position: absolute;
-        top: 14px;
-        right: 20px;
+        top: 200px;
+        right: 18px;
         font-size: 13px;
         font-weight: 600;
         opacity: 0.9;
+      }
+      #minimap {
+        position: absolute;
+        top: 14px;
+        right: 16px;
+        width: 170px;
+        height: 170px;
+        border-radius: 10px;
+        background: rgb(10 14 18 / 55%);
+        border: 1px solid rgb(255 255 255 / 18%);
+        box-shadow: 0 2px 10px rgb(0 0 0 / 25%);
       }
       #progress-track {
         position: absolute;
         top: 38px;
         left: 20px;
-        right: 20px;
+        right: 202px;
         height: 4px;
         border-radius: 2px;
         background: rgb(255 255 255 / 22%);
@@ -96,6 +107,7 @@
       <div id="route-name">Predela · Razlog · Bansko · Pirin Golf</div>
       <div id="next-waypoint">Next: Razlog</div>
       <div id="progress-track"><div id="progress-fill"></div></div>
+      <canvas id="minimap" width="340" height="340"></canvas>
       <div id="speedometer">
         <span id="speed-value">0</span><span id="speed-unit">km/h</span>
       </div>

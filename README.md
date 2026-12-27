@@ -3,7 +3,10 @@
 In-cabin driving simulator built with TypeScript 7, Vite 8, and PlayCanvas 2.x.
 
 The track follows the real Bulgarian road network from Predela pass through
-Razlog and Bansko to the Pirin Golf clubhouse, about 28.8 km in total.
+Razlog and Bansko into Pirin Golf and on to Hotel Terra, about 27.3 km in
+total. The drive starts 4 km downhill from Predela towards Razlog.
+
+Stylised 3D pins mark every waypoint and named place along the route.
 
 ## Controls
 

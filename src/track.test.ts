@@ -9,12 +9,13 @@ import {
 } from "./track";
 
 describe("OSM track", () => {
-  it("follows the road from Predela through Razlog and Bansko to Pirin Golf", () => {
+  it("follows the road from Predela through Razlog and Bansko to Hotel Terra", () => {
     expect(track.waypoints.map((waypoint) => waypoint.name)).toEqual([
       "Predela",
       "Razlog",
       "Bansko",
       "Pirin Golf",
+      "Hotel Terra",
     ]);
     const distances = track.waypoints.map((waypoint) => waypoint.s);
     for (let i = 1; i < distances.length; i++) {
@@ -35,10 +36,12 @@ describe("OSM track", () => {
 
   it("includes the named places on the map", () => {
     const names = track.places.map((place) => place.name);
-    expect(names).toContain("Hotel Terra");
     expect(names).toContain("Hotel Murite");
     expect(names).toContain("Bansko Ski Lift");
     expect(names).toContain("Predela-Razlog / Pirin Golf crossing");
+    expect(track.waypoints.map((waypoint) => waypoint.name)).toContain(
+      "Hotel Terra",
+    );
     for (const place of track.places) {
       const world = latLonToWorld(track, place.lat, place.lon);
       expect(place.x).toBeCloseTo(world.x, 3);
@@ -46,15 +49,15 @@ describe("OSM track", () => {
     }
   });
 
-  it("starts at Predela pass and ends at Pirin Golf", () => {
+  it("starts at Predela pass and ends at Hotel Terra", () => {
     const first = track.points[0]!;
     const last = track.points.at(-1)!;
     expect(first.lat).toBeCloseTo(41.88398, 4);
     expect(first.lon).toBeCloseTo(23.369128, 4);
     expect(first.elevationM).toBe(1140);
-    expect(last.lat).toBeCloseTo(41.852661, 4);
-    expect(last.lon).toBeCloseTo(23.421942, 4);
-    expect(last.elevationM).toBe(850);
+    expect(last.lat).toBeCloseTo(41.857157, 4);
+    expect(last.lon).toBeCloseTo(23.413832, 4);
+    expect(last.elevationM).toBe(859);
   });
 
   it("projects every track point into local metres at the same spot", () => {

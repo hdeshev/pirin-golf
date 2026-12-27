@@ -139,7 +139,7 @@ function drawCenterScreen(surface: ScreenSurface, status: RouteStatus) {
   ctx.font = "600 12px system-ui, sans-serif";
   ctx.fillText("NEXT", 16, 44);
 
-  const name = status.nextWaypoint?.name ?? "Pirin Golf";
+  const name = status.nextWaypoint?.name ?? "Hotel Terra";
   ctx.fillStyle = "#ffffff";
   ctx.font = "700 38px system-ui, sans-serif";
   ctx.fillText(name, 16, 60);

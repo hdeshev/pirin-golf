@@ -228,7 +228,7 @@ export function createHud(): Hud {
 
       const next = state.status.nextWaypoint
         ? `Next: ${state.status.nextWaypoint.name} · ${(state.status.distanceToNext / 1000).toFixed(1)} km`
-        : "Pirin Golf reached";
+        : "Hotel Terra reached";
       if (next !== lastNext) {
         lastNext = next;
         nextWaypoint.textContent = next;

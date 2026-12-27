@@ -1,6 +1,7 @@
 import * as pc from "playcanvas";
 import { createCarCabin } from "./cabin";
 import { createHud } from "./hud";
+import { createPins } from "./pins";
 import { createEnvironment } from "./scene";
 import { nearestOnTrack, routeStatus, sampleTrack, track } from "./track";
 import {
@@ -28,6 +29,7 @@ app.start();
 
 createEnvironment(app);
 const cabin = createCarCabin(app);
+const pins = createPins(app);
 const hud = createHud();
 
 const start = sampleTrack(track, track.startS);
@@ -52,6 +54,7 @@ const placeCar = () => {
   cabin.steeringWheel.setLocalEulerAngles(0, -carState.steer * 160, 0);
 };
 placeCar();
+pins.update(cabin.camera.getPosition());
 cabin.dashboard.update(0, routeStatus(track, track.startS));
 
 let hudTimer = 0;
@@ -90,6 +93,7 @@ app.on("update", (dt: number) => {
   const onRoad = nearest.distance <= track.halfWidth + 0.8;
   carState = stepCar(carState, input, dt, defaultCarParams, onRoad);
   placeCar();
+  pins.update(cabin.camera.getPosition());
 
   hudTimer += dt;
   if (hudTimer >= 0.1) {
